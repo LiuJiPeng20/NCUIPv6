@@ -1,0 +1,125 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+    <div class="container">
+        <!-- 消息提示区域 -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible" role="alert">
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <strong>
+                        {% if message.tags == 'error' %}
+                            <span class="glyphicon glyphicon-exclamation-sign" aria-hidden="true"></span> 错误！
+                        {% elif message.tags == 'warning' %}
+                            <span class="glyphicon glyphicon-warning-sign" aria-hidden="true"></span> 警告！
+                        {% elif message.tags == 'success' %}
+                            <span class="glyphicon glyphicon-ok-sign" aria-hidden="true"></span> 成功！
+                        {% else %}
+                            <span class="glyphicon glyphicon-info-sign" aria-hidden="true"></span> 信息：
+                        {% endif %}
+                    </strong>
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <span class="glyphicon glyphicon-plus-sign" aria-hidden="true"></span>
+                {{ title }}
+            </div>
+            <div class="panel-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label for="{{ form.source_business_type.id_for_label }}">{{ form.source_business_type.label }}</label>
+                        {{ form.source_business_type }}
+                        {% if form.source_business_type.errors %}
+                            {% for error in form.source_business_type.errors %}
+                                <span class="help-block text-danger">{{ error }}</span>
+                            {% endfor %}
+                        {% endif %}
+                        <p class="help-block">
+                            <small class="text-muted">
+                                <span class="glyphicon glyphicon-info-sign" aria-hidden="true"></span>
+                                选择发起访问的业务类型
+                            </small>
+                        </p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.target_business_type.id_for_label }}">{{ form.target_business_type.label }}</label>
+                        {{ form.target_business_type }}
+                        {% if form.target_business_type.errors %}
+                            {% for error in form.target_business_type.errors %}
+                                <span class="help-block text-danger">{{ error }}</span>
+                            {% endfor %}
+                        {% endif %}
+                        <p class="help-block">
+                            <small class="text-muted">
+                                <span class="glyphicon glyphicon-info-sign" aria-hidden="true"></span>
+                                选择被访问的业务类型
+                            </small>
+                        </p>
+                    </div>
+
+                    <!-- 显示非字段错误 -->
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <span class="glyphicon glyphicon-exclamation-sign" aria-hidden="true"></span>
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">
+                            <span class="glyphicon glyphicon-floppy-disk" aria-hidden="true"></span>
+                            提交
+                        </button>
+                        <a href="/acl/access/rule/list/" class="btn btn-default">
+                            <span class="glyphicon glyphicon-arrow-left" aria-hidden="true"></span>
+                            返回
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 规则说明面板 -->
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <span class="glyphicon glyphicon-question-sign" aria-hidden="true"></span>
+                ACL规则说明
+            </div>
+            <div class="panel-body">
+                <h5>
+                    <span class="glyphicon glyphicon-list-alt" aria-hidden="true"></span>
+                    业务类型说明：
+                </h5>
+                <ul class="list-unstyled">
+                    <li><span class="label label-info">门锁</span> - 智能门锁设备</li>
+                    <li><span class="label label-success">监控</span> - 监控摄像头设备</li>
+                    <li><span class="label label-warning">指纹机</span> - 指纹识别设备</li>
+                    <li><span class="label label-primary">闸机</span> - 门禁闸机设备</li>
+                </ul>
+                
+                <h5>
+                    <span class="glyphicon glyphicon-info-sign" aria-hidden="true"></span>
+                    规则说明：
+                </h5>
+                <p class="text-muted">
+                    ACL访问规则用于定义不同业务类型之间的网络访问权限。添加规则后，指定的业务类型将被允许访问目标业务类型的网络资源。
+                </p>
+                <div class="alert alert-warning">
+                    <span class="glyphicon glyphicon-warning-sign" aria-hidden="true"></span>
+                    <strong>注意：</strong>同一条规则不能重复添加！
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

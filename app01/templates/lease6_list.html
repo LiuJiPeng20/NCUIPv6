@@ -1,0 +1,112 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+    <div class="container">
+        <div style="margin-bottom: 10px" class="clearfix">
+            <div style="float: right;width: 300px;">
+                <form method="get">
+                    <div class="input-group">
+                        <input type="text" name="q" class="form-control" placeholder="搜索主机名"
+                               value="{{ search_data }}">
+                        <span class="input-group-btn">
+                        <button class="btn btn-default" type="submit">
+                            <span class="glyphicon glyphicon-search" aria-hidden="true"></span>
+                        </button>
+                      </span>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel panel-default">
+            <!-- Default panel contents -->
+            <div class="panel-heading">
+                <span class="glyphicon glyphicon-th-list" aria-hidden="true"></span>
+                IPv6租约
+            </div>
+
+            <!-- Table -->
+            <table class="table table-bordered table-hover">
+                <thead>
+                <tr>
+                    <th style="width: 260px;">IPv6地址</th>
+                    <th style="width: 200px;">DUID</th>
+                    <th style="width: 150px;">主机名</th>
+                    <th style="width: 140px;">MAC</th>
+                    <th style="width: 180px;">到期时间</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for obj in queryset %}
+                    <tr>
+                        <td>
+                            <span class="text-primary">
+                                {{ obj.get_address_formatted }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if obj.get_duid_hex %}
+                                <span>{{ obj.get_duid_hex }}</span>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if obj.hostname %}
+                                <span class="label label-info">{{ obj.hostname }}</span>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if obj.get_hwaddr_hex %}
+                                <span>{{ obj.get_hwaddr_hex }}</span>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if obj.expire %}
+                                {% if obj.expire > now %}
+                                    <span class="text-success">
+                                        <span class="glyphicon glyphicon-time" aria-hidden="true"></span>
+                                        {{ obj.expire|date:"Y-m-d H:i:s" }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-danger">
+                                        <span class="glyphicon glyphicon-exclamation-sign" aria-hidden="true"></span>
+                                        {{ obj.expire|date:"Y-m-d H:i:s" }}
+                                        <small>（已过期）</small>
+                                    </span>
+                                {% endif %}
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">
+                            <p style="margin: 30px 0;">
+                                <span class="glyphicon glyphicon-info-sign" aria-hidden="true"></span>
+                                暂无IPv6租约数据
+                            </p>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 分页 -->
+        {% if page_string %}
+        <ul class="pagination">
+            {{ page_string }}
+        </ul>
+        {% endif %}
+    </div>
+
+{% endblock %}
+
+{% block js %}
+{% endblock %}

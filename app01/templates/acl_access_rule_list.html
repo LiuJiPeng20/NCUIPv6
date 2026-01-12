@@ -1,0 +1,127 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+    <div class="container">
+        <!-- 消息提示区域 -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible" role="alert">
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <strong>
+                        {% if message.tags == 'error' %}
+                            <span class="glyphicon glyphicon-exclamation-sign" aria-hidden="true"></span> 错误！
+                        {% elif message.tags == 'warning' %}
+                            <span class="glyphicon glyphicon-warning-sign" aria-hidden="true"></span> 警告！
+                        {% elif message.tags == 'success' %}
+                            <span class="glyphicon glyphicon-ok-sign" aria-hidden="true"></span> 成功！
+                        {% else %}
+                            <span class="glyphicon glyphicon-info-sign" aria-hidden="true"></span> 信息：
+                        {% endif %}
+                    </strong>
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div style="margin-bottom: 10px" class="clearfix">
+            <a class="btn btn-success" href="/acl/access/rule/add/">
+                <span class="glyphicon glyphicon-plus-sign" aria-hidden="true"></span>
+                新建互访规则
+            </a>
+        </div>
+
+        <div class="panel panel-default">
+            <!-- Default panel contents -->
+            <div class="panel-heading">
+                <span class="glyphicon glyphicon-th-list" aria-hidden="true"></span>
+                ACL策略矩阵
+            </div>
+
+            <!-- Table -->
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>业务类型</th>
+                        <th>被访问业务类型</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for obj in queryset %}
+                        <tr>
+                            <th>{{ obj.id }}</th>
+                            <td>
+                                <span class="label label-info">{{ obj.get_source_business_type_display }}</span>
+                            </td>
+                            <td>
+                                <span class="label label-primary">{{ obj.get_target_business_type_display }}</span>
+                            </td>
+                            <td>{{ obj.create_time|date:"Y-m-d H:i" }}</td>
+                            <td>
+                                <a class="btn btn-danger btn-xs" href="#" onclick="confirmDelete({{ obj.id }})">
+                                    <span class="glyphicon glyphicon-trash" aria-hidden="true"></span>
+                                    删除
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">
+                                <span class="glyphicon glyphicon-info-sign" aria-hidden="true"></span>
+                                暂无ACL访问规则数据
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <ul class="pagination">
+            {{ page_string }}
+        </ul>
+    </div>
+
+    <!-- 删除确认模态框 -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-sm" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title">
+                        <span class="glyphicon glyphicon-warning-sign text-danger" aria-hidden="true"></span>
+                        确认删除
+                    </h4>
+                </div>
+                <div class="modal-body">
+                    <p>您确定要删除这条ACL访问规则吗？</p>
+                    <p class="text-danger">
+                        <small>
+                            <span class="glyphicon glyphicon-info-sign" aria-hidden="true"></span>
+                            此操作不可撤销！
+                        </small>
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">取消</button>
+                    <a id="confirmDeleteBtn" class="btn btn-danger">
+                        <span class="glyphicon glyphicon-trash" aria-hidden="true"></span>
+                        确认删除
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function confirmDelete(ruleId) {
+            $('#confirmDeleteBtn').attr('href', '/acl/access/rule/' + ruleId + '/delete/');
+            $('#deleteModal').modal('show');
+        }
+    </script>
+{% endblock %}

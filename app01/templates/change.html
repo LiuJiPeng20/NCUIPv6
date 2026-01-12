@@ -1,0 +1,101 @@
+{% extends 'layout_user.html' %}
+
+
+{% block content %}
+
+    <div class="container">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h3 class="panel-title"> {{ title }} </h3>
+            </div>
+            <div class="panel-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% for field in form %}
+                        <div class="form-group">
+                            <label>{{ field.label }}</label>
+                            {{ field }}
+                            <span style="color: red;">{{ field.errors.0 }}</span>
+                        </div>
+                    {% endfor %}
+
+                    <button type="submit" class="btn btn-primary">提 交</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 园区楼栋联动选择JavaScript -->
+    <script>
+        // 从 Django 模板获取园区楼栋映射数据
+        const parkBuildingMapping = {{ park_building_mapping_json|safe }};
+        console.log('Park building mapping loaded:', parkBuildingMapping);
+        console.log('Type of parkBuildingMapping:', typeof parkBuildingMapping);
+
+        // 初始化函数
+        function initParkBuildingMapping() {
+            const departmentSelect = document.getElementById('id_department');
+            const buildingSelect = document.getElementById('id_building');
+            
+            if (!departmentSelect || !buildingSelect) {
+                return; // 如果元素不存在，则不执行
+            }
+
+            // 监听园区选择变化
+            departmentSelect.addEventListener('change', function() {
+                if (this.value) {
+                    const selectedPark = this.options[this.selectedIndex].text.trim();
+                    console.log('Selected park:', selectedPark);
+                    updateBuildingOptions(selectedPark);
+                } else {
+                    buildingSelect.innerHTML = '<option value="">请选择楼栋</option>';
+                }
+            });
+
+            // 更新楼栋选项函数
+            function updateBuildingOptions(parkName) {
+                console.log('Updating buildings for park:', parkName);
+                console.log('Available parks in mapping:', Object.keys(parkBuildingMapping));
+                
+                // 清空楼栋选项
+                buildingSelect.innerHTML = '<option value="">请选择楼栋</option>';
+                
+                // 根据园区添加对应的楼栋选项
+                if (parkBuildingMapping && parkBuildingMapping[parkName]) {
+                    console.log('Found buildings:', parkBuildingMapping[parkName]);
+                    parkBuildingMapping[parkName].forEach(function(building) {
+                        const option = document.createElement('option');
+                        option.value = building;
+                        option.textContent = building;
+                        buildingSelect.appendChild(option);
+                    });
+                    console.log('Building options updated, total options:', buildingSelect.options.length);
+                } else {
+                    console.log('No buildings found for park:', parkName);
+                    console.log('parkBuildingMapping is:', parkBuildingMapping);
+                }
+            }
+
+            // 页面加载时初始化楼栋选项（编辑模式时需要）
+            if (departmentSelect.value && departmentSelect.selectedIndex > 0) {
+                const selectedPark = departmentSelect.options[departmentSelect.selectedIndex].text.trim();
+                console.log('Initial park on page load:', selectedPark);
+                updateBuildingOptions(selectedPark);
+                
+                // 在编辑模式下，设置当前楼栋值
+                const currentBuilding = buildingSelect.getAttribute('data-current-value');
+                if (currentBuilding) {
+                    setTimeout(function() {
+                        buildingSelect.value = currentBuilding;
+                        console.log('Set current building value:', currentBuilding);
+                    }, 100);
+                }
+            }
+        }
+
+        // 等待DOM加载完成后初始化
+        document.addEventListener('DOMContentLoaded', initParkBuildingMapping);
+    </script>
+
+{% endblock %}
